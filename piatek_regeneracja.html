@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Piątkowa sesja regeneracyjna — GROM Plan</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: system-ui, sans-serif; background: #f5f5f3; color: #1a1a18; }
+  .app { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 12px rgba(0,0,0,.08); }
+
+  .hero { padding: 1.5rem 1.75rem 1.1rem; border-bottom: 1px solid #e8e6df; }
+  .hero-title { font-size: 20px; font-weight: 600; }
+  .hero-sub { font-size: 13px; color: #6b6b68; margin-top: 4px; line-height: 1.5; }
+  .hero-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .hbadge { font-size: 11px; padding: 3px 9px; border-radius: 6px; font-weight: 500; }
+  .hb-roll { background: #FBEAF0; color: #4B1528; }
+  .hb-mob  { background: #E6F1FB; color: #042C53; }
+  .hb-str  { background: #E1F5EE; color: #085041; }
+  .hb-band { background: #FAEEDA; color: #412402; }
+
+  /* TIMER BAR */
+  .timer-bar { display: flex; overflow: hidden; height: 6px; }
+  .tb-seg { height: 6px; }
+
+  /* PHASE BLOCKS */
+  .phases { display: flex; flex-direction: column; gap: 0; }
+  .phase-block { border-bottom: 1px solid #e8e6df; }
+  .phase-block:last-child { border-bottom: none; }
+  .phase-head { display: flex; align-items: center; gap: 12px; padding: 14px 1.75rem 12px; cursor: pointer; transition: background .12s; }
+  .phase-head:hover { background: #f8f7f4; }
+  .phase-num { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+  .phase-info { flex: 1; }
+  .phase-name { font-size: 14px; font-weight: 600; }
+  .phase-meta { font-size: 12px; color: #9b9a97; margin-top: 1px; }
+  .phase-chev { font-size: 13px; color: #9b9a97; transition: transform .2s; }
+  .phase-chev.open { transform: rotate(180deg); }
+  .phase-body { display: none; padding: 0 1.75rem 1.25rem; }
+  .phase-body.open { display: block; }
+
+  /* EXERCISE CARDS */
+  .ex-list { display: flex; flex-direction: column; gap: 8px; margin-top: 4px; }
+  .ex-card { border: 1px solid #e8e6df; border-radius: 10px; overflow: hidden; }
+  .ex-header { display: flex; align-items: center; gap: 10px; padding: 10px 13px; background: #f8f7f4; }
+  .ex-icon { font-size: 16px; flex-shrink: 0; }
+  .ex-name { font-size: 13px; font-weight: 600; flex: 1; }
+  .ex-spec { font-size: 12px; font-weight: 500; white-space: nowrap; }
+  .ex-body { padding: 9px 13px; }
+  .ex-how { font-size: 12px; color: #4a4a48; line-height: 1.6; margin-bottom: 6px; }
+  .ex-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+  .ex-tag { font-size: 10px; padding: 2px 7px; border-radius: 20px; background: #f0ede8; color: #6b6b68; }
+  .ex-tip { font-size: 11px; color: #9b9a97; margin-top: 6px; font-style: italic; }
+
+  /* SUMMARY */
+  .summary { padding: 1.25rem 1.75rem; background: #f8f7f4; border-top: 1px solid #e8e6df; }
+  .sum-title { font-size: 11px; font-weight: 600; color: #9b9a97; letter-spacing: .06em; text-transform: uppercase; margin-bottom: 10px; }
+  .sum-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+  .sum-card { background: #fff; border-radius: 8px; padding: 8px 10px; border: 1px solid #e8e6df; }
+  .sum-label { font-size: 10px; color: #9b9a97; font-weight: 500; text-transform: uppercase; letter-spacing: .05em; }
+  .sum-val { font-size: 15px; font-weight: 600; color: #1a1a18; margin-top: 2px; }
+
+  .note-box { margin: 1rem 1.75rem; padding: 11px 13px; background: #FAEEDA; border-radius: 10px; font-size: 12px; color: #412402; line-height: 1.6; }
+  .note-box strong { font-weight: 600; }
+
+  @media (max-width: 500px) {
+    .phase-head { padding: 12px 1.1rem 10px; }
+    .phase-body { padding: 0 1.1rem 1.1rem; }
+    .summary { padding: 1rem 1.1rem; }
+    .note-box { margin: 1rem 1.1rem; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-title">Piątkowa sesja regeneracyjna</div>
+  <div class="hero-sub">Kompletna praca z ciałem · ~30–35 minut · 4 bloki sekwencyjnie</div>
+  <div class="hero-badges">
+    <span class="hbadge hb-roll">🔵 Roller — miotaza</span>
+    <span class="hbadge hb-mob">🔷 Mobilność aktywna</span>
+    <span class="hbadge hb-str">🟢 Stretching statyczny</span>
+    <span class="hbadge hb-band">🟠 Gumy oporowe</span>
+  </div>
+</div>
+
+<!-- TIMER BAR — visual proporce bloków -->
+<div class="timer-bar">
+  <div class="tb-seg" style="width:27%;background:#993556"></div>
+  <div class="tb-seg" style="width:23%;background:#185FA5"></div>
+  <div class="tb-seg" style="width:33%;background:#1D9E75"></div>
+  <div class="tb-seg" style="width:17%;background:#BA7517"></div>
+</div>
+
+<div class="note-box">
+  <strong>Kolejność jest ważna.</strong> Zawsze: roller najpierw (rozluźnia tkankę), potem mobilność aktywna (aktywuje zakresy), potem stretching statyczny (wydłuża), na końcu gumy (stabilizacja i prewencja). Odwrócona kolejność zmarnuje efekt.
+</div>
+
+<div class="phases">
+
+  <!-- BLOK 1: ROLLER -->
+  <div class="phase-block">
+    <div class="phase-head" onclick="togglePhase(this)">
+      <div class="phase-num" style="background:#993556">1</div>
+      <div class="phase-info">
+        <div class="phase-name">Roller — miotaza powięziowa</div>
+        <div class="phase-meta">~8–10 min · zaczynasz tu zawsze</div>
+      </div>
+      <div class="phase-chev open">▾</div>
+    </div>
+    <div class="phase-body open">
+      <div class="ex-list">
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🦵</div>
+            <div class="ex-name">Łydki — rolowanie</div>
+            <div class="ex-spec" style="color:#993556">60 s każda</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Usiądź, roller pod prawą łydką, lewa noga na prawej dla nacisku. Powoli przesuń roller od kostki do dołu kolana. Zatrzymaj się na bolesnym miejscu 5–8 s, potem jedź dalej. Nie roluj przez staw kolanowy.</div>
+            <div class="ex-tags"><span class="ex-tag">m. brzuchaty łydki</span><span class="ex-tag">m. płaszczkowaty</span><span class="ex-tag">Achilles od góry</span></div>
+            <div class="ex-tip">💡 Biegacze mają tu chroniczne napięcia. Ból 6/10 to dobry znak — ból 9/10 to za dużo nacisku.</div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🦵</div>
+            <div class="ex-name">Udo — pasmo biodrowo-piszczelowe (IT band)</div>
+            <div class="ex-spec" style="color:#993556">60 s każde</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Połóż się bokiem, roller pod zewnętrzną częścią uda, podpierasz się na przedramieniu. Jedź od kolana do biodra boczną stroną. To będzie bolało — to normalne. Kolano zginaj i prostuj dla lepszego efektu.</div>
+            <div class="ex-tags"><span class="ex-tag">IT band</span><span class="ex-tag">m. naprężacz powięzi szerokiej</span></div>
+            <div class="ex-tip">💡 IT band to jeden z głównych winowajców bólu kolana u biegaczy. Ważne szczególnie dla Ciebie.</div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🍑</div>
+            <div class="ex-name">Pośladki — piramidowy i gruszkowaty</div>
+            <div class="ex-spec" style="color:#993556">60 s każdy</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Usiądź na rollerze, prawą nogę skrzyżuj na lewym kolanie (pozycja "czwórka"). Przechyl tułów na prawą stronę — roller dociska głęboko w pośladek. Szukaj bolesnych punktów i zostań na nich. Zmień stronę.</div>
+            <div class="ex-tags"><span class="ex-tag">m. gruszkowaty</span><span class="ex-tag">m. pośladkowy średni</span><span class="ex-tag">prewencja bólu biodra</span></div>
+            <div class="ex-tip">💡 Napięty gruszkowaty uciska nerw kulszowy — to źródło bólu promieniującego do nogi u biegaczy.</div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🔙</div>
+            <div class="ex-name">Górny grzbiet — odcinek piersiowy</div>
+            <div class="ex-spec" style="color:#993556">60 s</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Połóż roller prostopadle pod górną częścią pleców (łopatki), ręce skrzyżowane na klatce, biodra uniesione. Powoli jedź od łopatek do połowy pleców. Możesz przechylać się w bok na każdym kręgu. NIE roluj odcinka lędźwiowego — to ryzyko urazu.</div>
+            <div class="ex-tags"><span class="ex-tag">odcinek piersiowy Th1–Th12</span><span class="ex-tag">mobilność klatki</span><span class="ex-tag">postawa</span></div>
+            <div class="ex-tip">💡 Kalistenika i pływanie zaciskają klatkę — ten punkt jej otwiera. Nie pomijaj.</div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">💪</div>
+            <div class="ex-name">Przedramię i biceps — roller lub piłka tenisowa</div>
+            <div class="ex-spec" style="color:#993556">45 s każde</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Połóż przedramię na rollerze, nacisk drugą ręką, jedź od nadgarstka do łokcia. Obracaj przedramię (pronacja/supinacja) podczas rolowania. Jeśli masz piłkę tenisową — działa lepiej dla małych grup.</div>
+            <div class="ex-tags"><span class="ex-tag">zginacze przedramienia</span><span class="ex-tag">prewencja kontuzji nadgarstka</span></div>
+            <div class="ex-tip">💡 Podciągnięcia, dipy i wejścia na linę mocno obciążają przedramiona. To zaniedbywane miejsce.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOK 2: MOBILNOŚĆ -->
+  <div class="phase-block">
+    <div class="phase-head" onclick="togglePhase(this)">
+      <div class="phase-num" style="background:#185FA5">2</div>
+      <div class="phase-info">
+        <div class="phase-name">Mobilność aktywna</div>
+        <div class="phase-meta">~7 min · ruch w zakresie, nie trzymanie</div>
+      </div>
+      <div class="phase-chev">▾</div>
+    </div>
+    <div class="phase-body">
+      <div class="ex-list">
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🔄</div>
+            <div class="ex-name">Rotacje biodrowe w kole — "world's greatest stretch"</div>
+            <div class="ex-spec" style="color:#185FA5">8 powt. każda strona</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Zacznij w wykroku (prawa noga z przodu). Ręce na podłodze obok prawej stopy. Prawą rękę unieś do sufitu i obróć tułów — śledź wzrokiem dłoń. Wróć, powtórz. To jedno ćwiczenie rusza biodro, klatkę, bark i kręgosłup jednocześnie.</div>
+            <div class="ex-tags"><span class="ex-tag">rotacja piersiowa</span><span class="ex-tag">mobilność biodra</span><span class="ex-tag">otwieranie klatki</span></div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🦋</div>
+            <div class="ex-name">Rotacje wewnętrzne biodra w leżeniu — "windshield wiper"</div>
+            <div class="ex-spec" style="color:#185FA5">10 powt. każda strona</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Leżysz na plecach, kolana ugięte, stopy rozstawione szerzej niż biodra. Opuść oba kolana w prawo aż do podłogi, wróć do środka, opuść w lewo. Barki cały czas na podłodze. Ruch pochodzi tylko z bioder.</div>
+            <div class="ex-tags"><span class="ex-tag">rotacja wewnętrzna i zewnętrzna biodra</span><span class="ex-tag">prewencja bólu kolana</span></div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🐱</div>
+            <div class="ex-name">Cat-cow z rotacją boczną</div>
+            <div class="ex-spec" style="color:#185FA5">8 cykli</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Na czworakach. Wdech — opuść brzuch, unieś głowę i ogon (krowa). Wydech — wypchnij kręgosłup w górę, głowa w dół (kot). Dodaj: na pozycji kota obróć głowę i tułów w prawo, jakbyś chciał zobaczyć własny pośladek. Zmień stronę.</div>
+            <div class="ex-tags"><span class="ex-tag">mobilność kręgosłupa</span><span class="ex-tag">rotacja piersiowa</span></div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🦅</div>
+            <div class="ex-name">Kółka barkowe z gumą — przeplotem za plecami</div>
+            <div class="ex-spec" style="color:#185FA5">10 kółek przód + 10 tył</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Trzymaj gumę szerszym chwytem (prostą ręką) przed sobą. Powoli zataczaj duże koło ramionami nad głową i za plecami — jak "skipping rope" ale wolno, w jednym kierunku. Zwężaj chwyt stopniowo do momentu gdzie czujesz ograniczenie. Wróć i zrób w drugą stronę.</div>
+            <div class="ex-tags"><span class="ex-tag">mobilność stawu barkowego</span><span class="ex-tag">rotator cuff</span><span class="ex-tag">prewencja urazu barku</span></div>
+            <div class="ex-tip">💡 Kluczowe dla osoby dużo ćwiczącej podciągnięcia i dipy. Barki to najczęściej kontuzjowane stawy w kalistenii.</div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🧎</div>
+            <div class="ex-name">Kostka — rysowanie liter ABCs</div>
+            <div class="ex-spec" style="color:#185FA5">cały alfabet każda noga</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Siedź na krześle lub podłodze. Unieś prawą stopę, rysuj stopą litery alfabetu w powietrzu — duże, wyraźne. Cały ruch pochodzi z kostki, nie z kolana. Zmień nogę. Głupio wygląda, ale działa na mobilność stawu skokowego lepiej niż większość ćwiczeń.</div>
+            <div class="ex-tags"><span class="ex-tag">staw skokowy</span><span class="ex-tag">prewencja skręcenia kostki</span><span class="ex-tag">propriocepcja</span></div>
+            <div class="ex-tip">💡 Biegacze mają silne mięśnie nóg ale słabą mobilność kostki — to jeden z powodów skręceń.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOK 3: STRETCHING STATYCZNY -->
+  <div class="phase-block">
+    <div class="phase-head" onclick="togglePhase(this)">
+      <div class="phase-num" style="background:#1D9E75">3</div>
+      <div class="phase-info">
+        <div class="phase-name">Stretching statyczny</div>
+        <div class="phase-meta">~10–12 min · trzymasz pozycję, nie bujasz się</div>
+      </div>
+      <div class="phase-chev">▾</div>
+    </div>
+    <div class="phase-body">
+      <div class="ex-list">
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🏃</div>
+            <div class="ex-name">Hip flexor stretch — głęboki wykrok z rotacją</div>
+            <div class="ex-spec" style="color:#1D9E75">60 s każda strona</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Klęk na prawym kolanie, lewa noga z przodu zgięta w 90°. Pchnij biodra do przodu aż poczujesz rozciąganie z przodu prawego uda i biodra. Unieś prawą rękę do góry i odchyl się lekko w lewo — to pogłębia rozciąganie. Napnij pośladek tylnej nogi.</div>
+            <div class="ex-tags"><span class="ex-tag">m. biodrowo-lędźwiowy</span><span class="ex-tag">m. prostownik uda</span><span class="ex-tag">kluczowy dla biegaczy</span></div>
+            <div class="ex-tip">💡 Siedzenie w szkole + bieganie = chroniczne skrócenie zginaczy biodra. To jeden z najważniejszych stretchów dla Ciebie.</div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🦵</div>
+            <div class="ex-name">Hamstring stretch — nogi proste siedząc</div>
+            <div class="ex-spec" style="color:#1D9E75">45 s każda strona</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Siedź na podłodze, prawa noga wyprostowana, lewa zgięta stopą do wewnętrznego uda. Wyprostuj kręgosłup (nie garb się!), zacznij pochylać tułów w przód od bioder — jakbyś chciał położyć brzuch na udzie, nie głowę na kolanie. Poczujesz rozciąganie wzdłuż całego uda.</div>
+            <div class="ex-tags"><span class="ex-tag">m. dwugłowy uda</span><span class="ex-tag">m. półbłoniasty</span><span class="ex-tag">nerw kulszowy</span></div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🍑</div>
+            <div class="ex-name">Piriformis stretch — "czwórka" leżąca</div>
+            <div class="ex-spec" style="color:#1D9E75">60 s każda strona</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Leżysz na plecach. Prawą nogę skrzyżuj na lewym kolanie (kostka na udzie). Chwyć lewą nogę pod udem lub na goleni i przyciągnij obie nogi do klatki. Poczujesz głębokie rozciąganie w prawym pośladku. Barki na podłodze przez cały czas.</div>
+            <div class="ex-tags"><span class="ex-tag">m. gruszkowaty</span><span class="ex-tag">rotatory zewnętrzne biodra</span><span class="ex-tag">nerw kulszowy</span></div>
+            <div class="ex-tip">💡 Jeśli czujesz mrowienie do nogi — to nerw kulszowy. Kontynuuj delikatnie, to normalny i pożądany efekt.</div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">📐</div>
+            <div class="ex-name">Łydka — stretch stojący przy ścianie</div>
+            <div class="ex-spec" style="color:#1D9E75">45 s (prosta) + 30 s (zgięta) każda</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Oprzyj się dłońmi o ścianę. Prawa stopa z tyłu, pięta na podłodze, noga prosta — rozciągasz brzuchaty łydki. Następnie zegnij lekko kolano tylnej nogi — rozciągasz płaszczkowaty (głębszy). Oba są ważne dla biegaczy.</div>
+            <div class="ex-tags"><span class="ex-tag">m. brzuchaty łydki</span><span class="ex-tag">m. płaszczkowaty</span><span class="ex-tag">ścięgno Achillesa</span></div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🤸</div>
+            <div class="ex-name">Barki — cross-body i triceps overhead</div>
+            <div class="ex-spec" style="color:#1D9E75">40 s każde, każda strona</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how"><strong>Cross-body:</strong> Prawą rękę przeciągnij przez klatkę na lewą stronę, lewą ręką przyciśnij ją bliżej klatki w okolicy łokcia. Poczujesz rozciąganie w tylnej części barku. <br><strong>Triceps:</strong> Unieś prawą rękę, zegnij w łokciu za głowę, lewą ręką delikatnie pchnij łokieć w dół.</div>
+            <div class="ex-tags"><span class="ex-tag">tylna część barku</span><span class="ex-tag">m. trójgłowy ramienia</span><span class="ex-tag">ważne po podciągnięciach</span></div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🌿</div>
+            <div class="ex-name">Klatka piersiowa — otwarcie przy framudze</div>
+            <div class="ex-spec" style="color:#1D9E75">45 s każda strona</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Stań w drzwiach, prawą rękę zegnij w łokciu 90° i oprzyj o framugę (łokieć na wysokości barku). Obróć tułów powoli w lewo aż poczujesz rozciąganie w prawej klatce i przednim barku. Zmień stronę. Kalistenika mocno ściska klatkę — ten stretch jest niezbędny.</div>
+            <div class="ex-tags"><span class="ex-tag">m. piersiowy większy</span><span class="ex-tag">przedni bark</span><span class="ex-tag">postawa</span></div>
+            <div class="ex-tip">💡 Pływanie + pompki + dipy bez tego stretchu = garb do 20. roku życia. Serio.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOK 4: GUMY OPOROWE -->
+  <div class="phase-block">
+    <div class="phase-head" onclick="togglePhase(this)">
+      <div class="phase-num" style="background:#BA7517">4</div>
+      <div class="phase-info">
+        <div class="phase-name">Gumy oporowe — prewencja i stabilizacja</div>
+        <div class="phase-meta">~5–7 min · lekkie, precyzyjne ruchy · nie siłowe</div>
+      </div>
+      <div class="phase-chev">▾</div>
+    </div>
+    <div class="phase-body">
+      <div class="ex-list">
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🦀</div>
+            <div class="ex-name">Clamshell — małż z gumą przy kolanach</div>
+            <div class="ex-spec" style="color:#BA7517">15 powt. każda strona · 2 serie</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Guma pętla powyżej kolan. Leżysz bokiem, kolana ugięte ~45°, stopy razem. Unieś górne kolano jak otwierające się muszle — stopy razem cały czas. Poczujesz pracę w pośladku średnim. Ruch powolny, kontrolowany. NIE bujaj biodrami.</div>
+            <div class="ex-tags"><span class="ex-tag">m. pośladkowy średni</span><span class="ex-tag">stabilizacja kolana</span><span class="ex-tag">prewencja "valgus kolana"</span></div>
+            <div class="ex-tip">💡 Słaby pośladek średni = kolana wpadają do środka przy biegu. To pierwsze miejsce kontuzji u biegaczy z bazy.</div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🚶</div>
+            <div class="ex-name">Monster walk — kroki boczne z gumą</div>
+            <div class="ex-spec" style="color:#BA7517">10 kroków w każdą stronę · 2 serie</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Guma pętla powyżej kolan lub wokół kostek. Lekki półprzysiad, plecy proste. Rób małe kroki w bok — prawa noga odchodzi, lewa podchodzi. 10 kroków w prawo, 10 w lewo. Kolana lekko ugięte cały czas, nie prostuj się między krokami.</div>
+            <div class="ex-tags"><span class="ex-tag">m. pośladkowy średni i mały</span><span class="ex-tag">stabilizatory biodra</span><span class="ex-tag">aktywacja przed biegiem</span></div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">💪</div>
+            <div class="ex-name">Face pull z gumą — rotacja zewnętrzna barku</div>
+            <div class="ex-spec" style="color:#BA7517">15 powt. · 2 serie</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Zaczep gumę na wysokości twarzy (framuga, drążek). Chwyć oburącz, cofnij się żeby guma była napięta. Ciągnij gumę do twarzy, łokcie na wysokości barków i szeroko — "W" ramionami na końcu ruchu. Trzymaj 1 s w końcowej pozycji. Powoli wróć.</div>
+            <div class="ex-tags"><span class="ex-tag">rotatory zewnętrzne barku</span><span class="ex-tag">m. nadgrzebieniowy</span><span class="ex-tag">prewencja urazu rotator cuff</span></div>
+            <div class="ex-tip">💡 To ćwiczenie chroni bark przy podciągnięciach i pływaniu. Rób je lekką gumą — to nie siłowe.</div>
+          </div>
+        </div>
+
+        <div class="ex-card">
+          <div class="ex-header">
+            <div class="ex-icon">🦶</div>
+            <div class="ex-name">Dorsiflexion z gumą — mobilność kostki pod oporem</div>
+            <div class="ex-spec" style="color:#BA7517">10 powt. każda noga · 2 serie</div>
+          </div>
+          <div class="ex-body">
+            <div class="ex-how">Zaczep gumę wokół stopy, zablokuj drugi koniec (pod meblami lub trzymaj). Stój ~30 cm od zaczepu, noga prosta. Pochyl kolano do przodu ponad stopą (piętę trzymaj na podłodze) — guma ciągnie stopę z powrotem. Wróć. Ćwiczysz zakres zginania kostki pod oporem.</div>
+            <div class="ex-tags"><span class="ex-tag">dorsiflexion kostki</span><span class="ex-tag">m. piszczelowy przedni</span><span class="ex-tag">prewencja "shin splints"</span></div>
+            <div class="ex-tip">💡 Ograniczony zakres kostki to ukryta przyczyna bólu kolan, bioder i pleców u biegaczy.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+</div><!-- /phases -->
+
+<!-- SUMMARY -->
+<div class="summary">
+  <div class="sum-title">Podsumowanie sesji</div>
+  <div class="sum-grid">
+    <div class="sum-card"><div class="sum-label">Łączny czas</div><div class="sum-val">~32 min</div></div>
+    <div class="sum-card"><div class="sum-label">Roller</div><div class="sum-val">~9 min</div></div>
+    <div class="sum-card"><div class="sum-label">Mobilność</div><div class="sum-val">~7 min</div></div>
+    <div class="sum-card"><div class="sum-label">Stretching</div><div class="sum-val">~11 min</div></div>
+    <div class="sum-card"><div class="sum-label">Gumy</div><div class="sum-val">~5 min</div></div>
+    <div class="sum-card"><div class="sum-label">Ćwiczeń łącznie</div><div class="sum-val">18</div></div>
+  </div>
+  <div style="margin-top:10px;font-size:12px;color:#6b6b68;line-height:1.6">
+    <strong>Każdy piątek bez wyjątku.</strong> Możesz skrócić do ~20 min pomijając blok 4 (gumy), ale bloki 1–3 to minimum. Stretching statyczny NIE jest zakazany po treningu u 15-latka — zakaz dotyczy rozgrzewki przed wysiłkiem.
+  </div>
+</div>
+
+</div><!-- /app -->
+<script>
+  function togglePhase(header) {
+    const body = header.nextElementSibling;
+    const chev = header.querySelector('.phase-chev');
+    const isOpen = body.classList.contains('open');
+    document.querySelectorAll('.phase-body').forEach(b => b.classList.remove('open'));
+    document.querySelectorAll('.phase-chev').forEach(c => c.classList.remove('open'));
+    if (!isOpen) { body.classList.add('open'); chev.classList.add('open'); }
+  }
+</script>
+</body>
+</html>
